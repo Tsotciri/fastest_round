@@ -30,8 +30,8 @@ def check_files(track, track_path, run_data_path):
     return return_code
 
 # Defining the path to the nesessery data
-track="catalunya"
-track_path = "tracks/catalunya_adapted.xml"
+track="scaled_track"
+track_path = "tracks/peops_12.xml"
 
 run_data_path = "run.json"
 
@@ -86,6 +86,7 @@ while True:
     10. Print Values
     11. Show 2 car optimal laptime graph
     12. Show list of data
+    13. Exit
     """
     print(choices)
 
@@ -125,7 +126,7 @@ while True:
             output_name = input(">")
 
             # Testing validity of filename
-            for char in ["-",".","(", ")"]:
+            for char in [".","(", ")"]:
                 if char in output_name:
                     print("Invalid file name, please try again")
                     continue
@@ -136,11 +137,12 @@ while True:
                 f.close()
 
             except OSError:
-                print("File name availiable")
+                print("File already exists, please enter a difrent name")
                 run_data_path = output_name + ".json"
                 break
             else:
-                print("File already exists, please enter a difrent name")
+                print("File name availiable")
+                
 
 
         print("Running optimal laptime simulation, this may take some tiem depending on the size of the track")
@@ -463,10 +465,42 @@ while True:
     elif choice == 12:
     # Print options
 
+        # Propmting the user for a data name to show and plot the values 
+        keys = list(data.keys())
         # Print all options saved in the run json
         for i in range(len(keys)):
-            print(i, ") ", keys[i], sep="")
+            print(i+1, ") ", keys[i], sep="")
 
+        input("Press enter to continue...")
+
+    elif choice == 14:
+        # Print options
+
+            # X: long
+            # Y: Lat
+
+            g = np.array([9.8])
+
+            long_g = np.divide(data["chassis.acceleration.x"], g)
+            lat_g = np.divide(data["chassis.acceleration.y"], g)
+
+            plt.title("Acceleration over time")
+            
+            plt.xlabel("Time")
+            plt.ylabel("Accelerations")
+            
+            long_p, =plt.plot(data["time"], lat_g, color='blue', label='Lat')
+
+            lat_p, = plt.plot(data["time"], long_g, color='green', label='Long')
+
+            plt.legend()
+
+            plt.grid()
+            plt.show()
+    
+
+    elif choice == 13:
+        exit()
 
     else:
         print("Invalid choice, please try again")

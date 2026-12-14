@@ -39,7 +39,7 @@ def run_optimal_laptime(track_name, track_path, vehicle_path, data_output_name ,
 
     print(f"Running simulation with vehicle: {vehicle} ({vehicle_path})")
 
-    # Running t he simulation and storing the results in run
+    # Running the simulation and storing the results in run
     run = fastest_lap.download_variables(*fastest_lap.optimal_laptime(vehicle, track, s, options))
 
     # Writting the results on a file
