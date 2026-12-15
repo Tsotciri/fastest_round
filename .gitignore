@@ -4,6 +4,8 @@ defaults.json
 todo.txt
 
 # Enviroment stuff
-.venv
+.venv/
 __pycache__/
-fastest_round.code-workspace
+*.code-workspace
+
+*.json

@@ -46,7 +46,10 @@ class MenuEntry(ABC):
     def execute(self):
         pass
 
-# Menu Entries subclasses
+
+
+# >> Menu Entries subclasses <<
+
 
 
 class OptimalLaptime(MenuEntry):
@@ -97,27 +100,57 @@ class OptimalLaptime(MenuEntry):
             print(f"Run data generated and loaded ({output_name}.json)")
             ctx.run_data_path = f"{output_name}.json"
 
-class OptimalLaptime(MenuEntry):
+
+
+class CircuitPreproccessor(MenuEntry):
 
     def __init__(self):
         pass
 
     def name(self) -> str:
-        return "Optimal Laptime"
+        return "Circuit pre-proccessor"
 
     def requirements(self) -> list[str]:
         return ["track_name","track_path","vehicle"]
 
     def execute(self):
-        pass
-        # Not yet implemented
+        print("Additional data are required for this option")
+
+        print("Enter path for the track's right kml file: ")
+        right_kml_path = insert_data(os.path.exists, "File couldn't be opened, please enter a difrent path")    
+        print("Right KML loaded")
+
+        print("Enter path for the track's left kml file: ")
+        left_kml_path = insert_data(os.path.exists, "File couldn't be opened, please enter a difrent path")
+        print("Left KML loaded")
+
+        FORBIDDEN_CHARS = set("<>:\"/\\|?*,?()")
+        
+        val_func = lambda name: (
+            bool(name.strip()) 
+            and not any(c in FORBIDDEN_CHARS for c in name) 
+            and not os.path.exists(name)
+        )
+
+        print("Enter the name of the output xml file ")
+        print("NOTE: Do not enter the file extention")
+
+        output_name = insert_data(val_func, "Invalid file name/Already exists, please try again", "File already exists, please enter a difrent name")
+        print("File name availiable")
+
+        print("Enter the number of elements:")
+        print("NOTE: Usually 1000")
+        element_num = insert_data(lambda *_: True)
+       
+        print("Running circuit pre-proccessor, this may take some tiem depending on the size of the track")
+            
+        run_circuit_preproccessor(right_kml_path, left_kml_path, output_name, element_num)
         
 # Defining helper funcitons
 
 # Function to load previous data saved from last time the program was used
 def load_prev():
     pass
-
 
 # Function that asks for data from the user and returns it, 
 # has to be passed a validation function that checks if the data are correct, else aks for them again
@@ -136,7 +169,6 @@ def insert_data(validation_function: function, error_msg=None):
 
     return data
 
-# Split the check for uninialized and user ask so it can be checked by each main class, the required fileds
 # Checks if data is unintialized, if they are returns False and request the data from the user, 
 # if not returns True, returns -1 if data doest exist
 # only for data in AppContext
@@ -195,6 +227,7 @@ def check_data(data, ask_user=True):
 def check_validity(ctx: AppContext):
     return_code = 1
 
+    # Maybe not ask user so they can create their own track
     if (check_data("track_name") and check_data("track_path")):
         try:
             # Load track
@@ -236,3 +269,4 @@ file_status = check_validity(ctx)
 if file_status % 5 == 0:
     print("NOTE: No run data have been initialized, run laptime simulation to generate them")
     print("Until then options that require run data can not be executed")
+
